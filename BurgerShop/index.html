@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foody - Healthy Food Delivery</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+    
+    <!-- Loading Overlay - Will hide automatically -->
+    <div id="loading-overlay" class="loading-overlay" style="display: flex;">
+        <div class="loading-spinner"></div>
+        <p>Loading delicious content...</p>
+    </div>
+
+    <!-- Search Modal -->
+    <div id="search-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Search Food</h3>
+                <button class="close-btn" onclick="closeSearchModal()">&times;</button>
+            </div>
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Search for food..." autocomplete="off">
+                <button class="search-submit-btn" onclick="performSearch()"><i class="fas fa-search"></i></button>
+            </div>
+            <div id="search-results" class="search-results"></div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cart-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Your Cart <span id="cart-count" class="cart-count">0</span></h3>
+                <button class="close-btn" onclick="closeCartModal()">&times;</button>
+            </div>
+            <div id="cart-items" class="cart-items">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                    <button class="browse-btn" onclick="closeCartModal()">Browse Menu</button>
+                </div>
+            </div>
+            <div id="cart-footer" class="cart-footer" style="display: none;">
+                <div class="cart-total">
+                    <span>Total: $<span id="cart-total">0.00</span></span>
+                </div>
+                <button class="checkout-btn" onclick="showCheckoutMessage()">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quick-view-modal" class="modal" style="display: none;">
+        <div class="modal-content quick-view-content">
+            <button class="close-btn" onclick="closeQuickViewModal()">&times;</button>
+            <div id="quick-view-details"></div>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="logo">
+                    <div class="logo-icon">🍽️</div>
+                    <span>Foody</span>
+                </div>
+                <nav class="nav-menu">
+                    <a href="#home" class="nav-link active" onclick="scrollToSection('home')">Home</a>
+                    <a href="#menu" class="nav-link" onclick="scrollToSection('menu')">Menu</a>
+                    <a href="#offers" class="nav-link" onclick="scrollToSection('offers')">Offers</a>
+                    <a href="#foods" class="nav-link" onclick="scrollToSection('foods')">Foods</a>
+                    <a href="#services" class="nav-link" onclick="scrollToSection('services')">Services</a>
+                    <a href="#restaurants" class="nav-link" onclick="scrollToSection('restaurants')">Restaurants</a>
+                </nav>
+                <div class="nav-actions">
+                    <button class="search-btn" onclick="openSearchModal()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="cart-btn" onclick="openCartModal()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="header-cart-count" class="cart-badge" style="display: none;">0</span>
+                    </button>
+                    <button class="sign-in-btn" onclick="showSignInMessage()">👤 Sign In</button>
+                </div>
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Hero Section -->
+                <section class="hero" id="home">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            Healthy <span class="highlight">Eating</span> is<br>
+                            an <span class="highlight">Important</span> Part<br>
+                            of Lifestyle
+                        </h1>
+                        <p class="hero-subtitle">
+                            We provide delicious food<br>
+                            for you on our always.
+                        </p>
+                        <button class="cta-button" onclick="scrollToSection('menu')">
+                            Explore Now
+                            <span class="arrow">▶️</span>
+                        </button>
+                    </div>
+                    <div class="hero-image">
+                        <div class="food-card main-dish">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=400&fit=crop" alt="Healthy Salad">
+                            <div class="discount-badge">20% OFF</div>
+                            <div class="delivery-info">
+                                <div class="delivery-item">
+                                    <i class="fas fa-truck"></i>
+                                    <span>Fast Delivery</span>
+                                </div>
+                                <div class="delivery-item">
+                                    <i class="fas fa-utensils"></i>
+                                    <span>Pick Up</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Food Categories -->
+                <section class="food-categories" id="menu">
+                    <div class="section-header">
+                        <h2>Popular Menu</h2>
+                        <div class="filter-tabs">
+                            <button class="filter-tab active" onclick="filterFood('all')">All</button>
+                            <button class="filter-tab" onclick="filterFood('healthy')">Healthy</button>
+                            <button class="filter-tab" onclick="filterFood('vegetarian')">Vegetarian</button>
+                            <button class="filter-tab" onclick="filterFood('dessert')">Dessert</button>
+                        </div>
+                    </div>
+                    <div class="category-slider">
+                        <button class="slider-btn prev" onclick="slideCards('prev')">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="category-cards" id="category-cards">
+                            <div class="category-card red" data-category="healthy">
+                                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=200&h=200&fit=crop" alt="Healthy Bowl">
+                                <h3>Healthy Bowl</h3>
+                                <p class="price">$5.00</p>
+                                <div class="rating">⭐⭐⭐⭐⭐ <span class="rating-count">(24)</span></div>
+                                <button class="add-btn" onclick="addToCart(1, 'Healthy Bowl', 5.00, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <div class="quick-view-btn" onclick="quickView(1, 'Healthy Bowl', 5.00, 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                            </div>
+                            <div class="category-card orange" data-category="healthy">
+                                <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=200&h=200&fit=crop" alt="Healthy Bread">
+                                <h3>Healthy Bread</h3>
+                                <p class="price">$3.00</p>
+                                <div class="rating">⭐⭐⭐⭐⭐ <span class="rating-count">(18)</span></div>
+                                <button class="add-btn" onclick="addToCart(2, 'Healthy Bread', 3.00, 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <div class="quick-view-btn" onclick="quickView(2, 'Healthy Bread', 3.00, 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                            </div>
+                            <div class="category-card green" data-category="vegetarian">
+                                <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&h=200&fit=crop" alt="Healthy Pasta">
+                                <h3>Healthy Pasta</h3>
+                                <p class="price">$4.00</p>
+                                <div class="rating">⭐⭐⭐⭐⭐ <span class="rating-count">(32)</span></div>
+                                <button class="add-btn" onclick="addToCart(3, 'Healthy Pasta', 4.00, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <div class="quick-view-btn" onclick="quickView(3, 'Healthy Pasta', 4.00, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                            </div>
+                            <div class="category-card purple" data-category="healthy">
+                                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop" alt="Healthy Salad">
+                                <h3>Healthy Salad</h3>
+                                <p class="price">$6.00</p>
+                                <div class="rating">⭐⭐⭐⭐⭐ <span class="rating-count">(41)</span></div>
+                                <button class="add-btn" onclick="addToCart(4, 'Healthy Salad', 6.00, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <div class="quick-view-btn" onclick="quickView(4, 'Healthy Salad', 6.00, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop')">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="slider-btn next" onclick="slideCards('next')">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Our Categories Section -->
+                <section class="our-categories" id="offers">
+                    <h2>Our Categories</h2>
+                    <div class="categories-grid">
+                        <div class="category-large">
+                            <div class="category-content">
+                                <h3>TASTY BURGER</h3>
+                                <p>Delicious burgers made with fresh ingredients</p>
+                                <button class="order-btn" onclick="showNotification('Burger order placed! 🍔', 'success')">Order Now</button>
+                            </div>
+                            <div class="category-image">
+                                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300&h=300&fit=crop" alt="Tasty Burger">
+                            </div>
+                        </div>
+                        <div class="category-items">
+                            <div class="category-mini red">
+                                <div class="mini-icon">🍔</div>
+                                <div class="mini-content">
+                                    <h4>Grab Your Delicious Food</h4>
+                                    <p>We provide delicious food for you on our always.</p>
+                                </div>
+                            </div>
+                            <div class="category-mini blue">
+                                <div class="mini-icon">🍕</div>
+                                <div class="mini-content">
+                                    <h4>Grab Your Delicious Food</h4>
+                                    <p>We provide delicious food for you on our always.</p>
+                                </div>
+                            </div>
+                            <div class="category-mini green">
+                                <div class="mini-icon">☕</div>
+                                <div class="mini-content">
+                                    <h4>Grab Your Delicious Food</h4>
+                                    <p>For you on our always.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Get Started Section -->
+                <section class="get-started" id="services">
+                    <div class="get-started-content">
+                        <h2>Get Started Today!</h2>
+                        <p>Everything you need to build an amazing food restaurant responsive website.</p>
+                        <div class="features-icons">
+                            <div class="feature-icon" onclick="showFeatureInfo('analytics')">📊</div>
+                            <div class="feature-icon" onclick="showFeatureInfo('mobile')">📱</div>
+                        </div>
+                    </div>
+                    <div class="get-started-image">
+                        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=200&h=200&fit=crop" alt="Happy Customer">
+                    </div>
+                </section>
+            </main>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Categories -->
+                <div class="sidebar-section">
+                    <h3>Our Categories</h3>
+                    <div class="category-list">
+                        <div class="category-item">
+                            <div class="category-icon red">🍔</div>
+                            <div class="category-info">
+                                <h4>Grab Your Delicious Food</h4>
+                                <p>We provide delicious food for you on our always.</p>
+                            </div>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon blue">🍕</div>
+                            <div class="category-info">
+                                <h4>Grab Your Delicious Food</h4>
+                                <p>We provide delicious food for you on our always.</p>
+                            </div>
+                        </div>
+                        <div class="category-item">
+                            <div class="category-icon green">☕</div>
+                            <div class="category-info">
+                                <h4>Grab Your Delicious Food</h4>
+                                <p>For you on our always.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Get Started -->
+                <div class="sidebar-section get-started-sidebar">
+                    <h3>Get Started Today!</h3>
+                    <p>Everything you need to build an amazing food restaurant responsive website.</p>
+                    <div class="person-image">
+                        <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=200&h=200&fit=crop" alt="Happy Customer">
+                    </div>
+                    <div class="features">
+                        <div class="feature">📊<span>Sales Analytics</span></div>
+                        <div class="feature">📱<span>Mobile App</span></div>
+                    </div>
+                </div>
+
+                <!-- Top Foods -->
+                <div class="sidebar-section">
+                    <h3>TOP FOODS</h3>
+                    <div class="food-grid">
+                        <div class="food-item">
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=100&h=100&fit=crop" alt="Pizza">
+                            <span>Pizza</span>
+                        </div>
+                        <div class="food-item">
+                            <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=100&h=100&fit=crop" alt="Pasta">
+                            <span>Pasta</span>
+                        </div>
+                        <div class="food-item">
+                            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=100&h=100&fit=crop" alt="Desserts">
+                            <span>Desserts</span>
+                        </div>
+                        <div class="food-item">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100&h=100&fit=crop" alt="Salads">
+                            <span>Salads</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team Section -->
+                <div class="sidebar-section">
+                    <h3>Meet Our Best Team</h3>
+                    <div class="team-grid">
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop" alt="Chef">
+                            <div class="member-info">
+                                <h4>James Smith</h4>
+                                <p>Head Chef</p>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=80&h=80&fit=crop" alt="Manager">
+                            <div class="member-info">
+                                <h4>Sarah Johnson</h4>
+                                <p>Restaurant Manager</p>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop" alt="Chef">
+                            <div class="member-info">
+                                <h4>Mike Wilson</h4>
+                                <p>Sous Chef</p>
+                            </div>
+                        </div>
+                        <div class="team-member">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop" alt="Staff">
+                            <div class="member-info">
+                                <h4>Lisa Brown</h4>
+                                <p>Operations Manager</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile App Section -->
+                <div class="sidebar-section mobile-app">
+                    <h3>Get 20% Discount</h3>
+                    <p>Download our mobile app and enjoy exclusive offers!</p>
+                    <div class="app-mockup">
+                        <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=200&h=300&fit=crop" alt="Mobile App">
+                    </div>
+                    <div class="download-buttons">
+                        <button class="download-btn">
+                            🍎 App Store
+                        </button>
+                        <button class="download-btn">
+                            📱 Google Play
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Simple JavaScript for immediate functionality -->
+    <script>
+        // Hide loading overlay immediately
+        window.addEventListener('load', function() {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) {
+                setTimeout(() => {
+                    loadingOverlay.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingOverlay.style.display = 'none';
+                    }, 300);
+                }, 500);
+            }
+        });
+
+        // Basic cart functionality
+        let cart = JSON.parse(localStorage.getItem('foody-cart')) || [];
+        let currentSlide = 0;
+
+        function updateCartDisplay() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            const headerCartCount = document.getElementById('header-cart-count');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+
+            if (headerCartCount) {
+                headerCartCount.textContent = totalItems;
+                headerCartCount.style.display = totalItems > 0 ? 'block' : 'none';
+            }
+
+            if (cartCount) cartCount.textContent = totalItems;
+            if (cartTotal) cartTotal.textContent = totalPrice.toFixed(2);
+
+            const cartFooter = document.getElementById('cart-footer');
+            if (cartFooter) {
+                cartFooter.style.display = totalItems > 0 ? 'block' : 'none';
+            }
+
+            renderCartItems();
+        }
+
+        function addToCart(id, name, price, image) {
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id, name, price, image, quantity: 1 });
+            }
+
+            localStorage.setItem('foody-cart', JSON.stringify(cart));
+            updateCartDisplay();
+            showNotification(`${name} added to cart! 🛒`, 'success');
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            localStorage.setItem('foody-cart', JSON.stringify(cart));
+            updateCartDisplay();
+        }
+
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                    return;
+                }
+                localStorage.setItem('foody-cart', JSON.stringify(cart));
+                updateCartDisplay();
+            }
+        }
+
+        function renderCartItems() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            if (!cartItemsContainer) return;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Your cart is empty</p>
+                        <button class="browse-btn" onclick="closeCartModal()">Browse Menu</button>
+                    </div>
+                `;
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="item-details">
+                        <h4>${item.name}</h4>
+                        <p class="item-price">$${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="quantity-controls">
+                        <button onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button onclick="updateQuantity(${item.id}, 1)">+</button>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${item.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Modal functions
+        function openSearchModal() {
+            document.getElementById('search-modal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeSearchModal() {
+            document.getElementById('search-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function openCartModal() {
+            document.getElementById('cart-modal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            updateCartDisplay();
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeQuickViewModal() {
+            document.getElementById('quick-view-modal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function quickView(id, name, price, image) {
+            const quickViewDetails = document.getElementById('quick-view-details');
+            if (quickViewDetails) {
+                quickViewDetails.innerHTML = `
+                    <div class="quick-view-image">
+                        <img src="${image}" alt="${name}">
+                    </div>
+                    <div class="quick-view-info">
+                        <h2>${name}</h2>
+                        <p class="quick-view-price">$${price.toFixed(2)}</p>
+                        <div class="rating">⭐⭐⭐⭐⭐ (4.8)</div>
+                        <p class="description">Fresh and delicious ${name.toLowerCase()} made with premium ingredients. Perfect for a healthy meal!</p>
+                        <button class="add-to-cart-large" onclick="addToCart(${id}, '${name}', ${price}, '${image}'); closeQuickViewModal()">
+                            Add to Cart - $${price.toFixed(2)}
+                        </button>
+                    </div>
+                `;
+            }
+            document.getElementById('quick-view-modal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Navigation and other functions
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                // Update active nav link
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelector(`[onclick="scrollToSection('${sectionId}')"]`).classList.add('active');
+            }
+        }
+
+        function filterFood(category) {
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Filter cards
+            document.querySelectorAll('.category-card').forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function slideCards(direction) {
+            const cards = document.getElementById('category-cards');
+            if (!cards) return;
+
+            const cardWidth = 200;
+            
+            if (direction === 'next' && currentSlide < 2) {
+                currentSlide++;
+            } else if (direction === 'prev' && currentSlide > 0) {
+                currentSlide--;
+            }
+
+            const translateX = -currentSlide * cardWidth;
+            cards.style.transform = `translateX(${translateX}px)`;
+        }
+
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            if (!container) return;
+
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <span>${message}</span>
+                    <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+                </div>
+            `;
+
+            container.appendChild(notification);
+
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 4000);
+        }
+
+        function showFeatureInfo(feature) {
+            const messages = {
+                analytics: 'Advanced sales analytics! 📊',
+                mobile: 'Mobile app coming soon! 📱'
+            };
+            showNotification(messages[feature] || 'Feature coming soon!');
+        }
+
+        function showSignInMessage() {
+            showNotification('Sign in coming soon! 👤');
+        }
+
+        function showCheckoutMessage() {
+            showNotification('Checkout functionality coming soon! 🛒');
+        }
+
+        function toggleMobileMenu() {
+            const navMenu = document.querySelector('.nav-menu');
+            if (navMenu) {
+                navMenu.classList.toggle('mobile-active');
+            }
+        }
+
+        function performSearch() {
+            const query = document.getElementById('search-input').value;
+            if (query.trim()) {
+                showNotification(`Searching for "${query}"...`);
+            }
+        }
+
+        // Initialize cart display on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartDisplay();
+        });
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                if (e.target.id === 'search-modal') closeSearchModal();
+                if (e.target.id === 'cart-modal') closeCartModal();
+                if (e.target.id === 'quick-view-modal') closeQuickViewModal();
+            }
+        });
+    </script>
+</body>
+</html>
